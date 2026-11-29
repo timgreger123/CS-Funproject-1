@@ -4,16 +4,16 @@ import matplotlib.pyplot as plt          #to create charts
 from requests import RequestException    #for errors when downloading the diesel price history
 import streamlit as st
 
-from diesel_engine import (
+from diesel_engine import (                
     COUNTRIES, FOLDER, budget_price, calculate_budget, country_currency, initialize_database,
     load_history, load_plans, save_plan, scenario_table,
-)
-from price_model import MONTH, WEEK, estimate_next_price
-from refresh_data import SOURCE_PAGE, SWISS_SOURCE, SWISS_SOURCE_PAGE, refresh_history
+)                                                                             #all the stuff we need from our file diesel_engine.py
+from price_model import MONTH, WEEK, estimate_next_price                                        #stuff comes from price_model.py
+from refresh_data import SOURCE_PAGE, SWISS_SOURCE, SWISS_SOURCE_PAGE, refresh_history          #stuff comes from refresh_data.py
 
 
-CHART_SIZE = (7, 2.7)
-CHART_WIDTH = 680
+CHART_SIZE = (7, 2.7)                                #7 inches wide and 2.7 inches tall
+CHART_WIDTH = 680                                    #680 pixels wide
 
 
 st.set_page_config(page_title="Diesel Budget Planner", layout="wide")
