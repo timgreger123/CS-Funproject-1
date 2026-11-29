@@ -37,7 +37,6 @@ selected_plan = st.sidebar.selectbox("Starting inputs", plan_options)    #put th
 defaults = new_plan                                                      #new_plan values for dropdowns in the left sidebar 
 if selected_plan != "New plan":                                          # != mans different from
     defaults = saved_inputs[selected_plan]                               #if we select a saved plan, the starting values come from the saved plan's input
-    st.sidebar.caption("Saved numbers loaded. Edits do not overwrite the saved copy.")
 
 # A key identifies a widget. Each starting plan gets its own input widgets.
 # Streamlit handles their values; we do not write callbacks or session_state code.
