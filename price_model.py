@@ -36,6 +36,8 @@ def make_price_pairs(history, interval=WEEK, price_column="price_eur_per_litre")
         current = history.iloc[i]
         # Skip gaps rather than inventing a missing observation.
         if previous["date"] + interval == current["date"]:
+            # The earlier price is the input. The later price is the target
+            # the model learns to predict.
             examples.append({
                 "date": current["date"],
                 "previous_price": previous[price_column],
@@ -46,7 +48,7 @@ def make_price_pairs(history, interval=WEEK, price_column="price_eur_per_litre")
 
 def estimate_next_price(history, interval=WEEK, price_column="price_eur_per_litre"):
     """Test the model once, then refit it to estimate the next period's price."""
-    # Use a fixed cap of 156 recent, consecutive price pairs.
+    # Keep up to 156 of the most recent pairs from adjacent periods.
     examples = make_price_pairs(history, interval, price_column).tail(156).reset_index(drop=True)
     if len(examples) < 30:
         raise ValueError("The model needs at least 30 consecutive price pairs.")
@@ -55,6 +57,8 @@ def estimate_next_price(history, interval=WEEK, price_column="price_eur_per_litr
     split = int(len(examples) * 0.70)
     training = examples.iloc[:split]
     testing = examples.iloc[split:]
+    # Keep X as a one-column DataFrame for scikit-learn.
+    # Use a Series for y because each row has one target price.
     X_train = training[["previous_price"]]
     y_train = training["actual_price"]
     X_test = testing[["previous_price"]]
@@ -64,7 +68,8 @@ def estimate_next_price(history, interval=WEEK, price_column="price_eur_per_litr
     model.fit(X_train, y_train)
     predictions = model.predict(X_test)
 
-    # The baseline carries the previous observed price forward.
+    # The baseline predicts the last observed price for the next period.
+    # Compare both methods on the same test rows using mean absolute error.
     baseline = testing["previous_price"]
     model_error = mean_absolute_error(y_test, predictions)
     baseline_error = mean_absolute_error(y_test, baseline)
@@ -75,12 +80,15 @@ def estimate_next_price(history, interval=WEEK, price_column="price_eur_per_litr
         "Unchanged-price baseline": baseline,
     })
 
-    # Only AFTER measuring test performance do we refit on all available pairs.
+    # After measuring test error, refit on all selected pairs (up to 156),
+    # including the test pairs, to estimate the next unobserved price.
     model.fit(examples[["previous_price"]], examples["actual_price"])
     latest = history.sort_values("date").iloc[-1]
     next_input = pd.DataFrame({"previous_price": [latest[price_column]]})
     next_price = float(model.predict(next_input)[0])
 
+    # Return the next price from the refitted model and the error scores
+    # from the earlier test on held-out data.
     return {
         "price": next_price,
         "date": latest["date"] + interval,
