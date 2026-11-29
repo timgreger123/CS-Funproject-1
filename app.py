@@ -16,23 +16,22 @@ CHART_SIZE = (7, 2.7)                                #7 inches wide and 2.7 inch
 CHART_WIDTH = 680                                    #680 pixels wide
 
 
-st.set_page_config(page_title="Diesel Budget Planner", layout="wide")
-st.title("Diesel Budget Planner")
-st.write("Plan a monthly fuel budget and see how a diesel-price change affects profit.")
+st.set_page_config(page_title="Diesel Budget Planner", layout="wide")                       #browser-tab title and wide page layout
+st.title("Diesel Budget Planner")                                                           #title of our App
+st.write("Plan a monthly fuel budget and see how a diesel-price change affects profit.")    #subtitle 
 
-# 1. Select a saved starting point. SQLite stores plain columns (Lecture 7).
-initialize_database()
-plans = load_plans()
-new_plan = {"id": 0, "country": "DE", "litres": 50000.0, "price": 1.9,
+initialize_database()                                                                       #our data is stored with SQLite
+plans = load_plans()                                                                        # 1 Plan equals one row of data
+new_plan = {"id": 0, "country": "DE", "litres": 50000.0, "price": 1.9,                      #dictionary of example inputs
             "revenue": 180000.0, "other_costs": 65000.0,
             "exclude_vat": False, "vat_rate": 0.0, "shock": 20.0}
-plan_options = ["New plan"]
-saved_inputs = {}
-for i in range(len(plans)):
-    row = plans.iloc[i]
-    label = f"#{row['id']} - {row['name']}"
-    plan_options.append(label)
-    saved_inputs[label] = row.to_dict()
+plan_options = ["New plan"]                                                                 #our dropdown starts with "new plan"
+saved_inputs = {}                                                                           #Create an empty dictionary
+for i in range(len(plans)):                                                     #Repeat the indented lines once for each saved plan
+    row = plans.iloc[i]                                                         #iloc iloc selects a row by its numbered position
+    label = f"#{row['id']} - {row['name']}"                                     #gives the row a label, zb #3 - November fleet
+    plan_options.append(label)                                           #we add the created label to the list of dropdown choices
+    saved_inputs[label] = row.to_dict()                                  #Turn the saved row into a dictionary (to retrieve its inputs when we select it)
 
 selected_plan = st.sidebar.selectbox("Starting inputs", plan_options)
 defaults = new_plan
