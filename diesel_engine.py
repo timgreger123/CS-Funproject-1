@@ -113,7 +113,7 @@ def scenario_table(litres, price, revenue, other_costs, custom_shock, currency="
 
 
 def initialize_database(filename=DATABASE_FILE):
-    """Create one table if this is the first run (Lecture 7)."""
+    """Create one table if this is the first run."""
     connection = sqlite3.connect(filename)
 
     # Each plan gets an automatic ID and a creation timestamp. The IF NOT
