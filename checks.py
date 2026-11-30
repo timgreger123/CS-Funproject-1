@@ -46,6 +46,7 @@ def check_database():
         inputs = {"country": "DE", "litres": 10000.0, "price": 1.5,
                   "revenue": 100000.0, "other_costs": 80000.0,
                   "exclude_vat": False, "vat_rate": 0.0, "shock": 20.0}
+        # Verify that a plan name containing SQL syntax is stored as plain text.
         name = "Tim's plan; DROP TABLE saved_plans; --"
         save_plan(name, inputs, filename)
         plans = load_plans(filename)
