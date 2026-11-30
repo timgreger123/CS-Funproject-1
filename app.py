@@ -282,6 +282,40 @@ with saved_tab:
     saved_plans = load_plans()
     saved_plans.insert(3, "currency", saved_plans["country"].map(country_currency))
     st.dataframe(saved_plans, hide_index=True)
+    # BEGIN AI-GENERATED CODE [AI-05]
+    # Source: OpenAI. (2026). ChatGPT [Large language model]. https://chatgpt.com/
+    # Generated on 30 November 2026.
+    # Scope: Let users select and delete one saved plan by its database ID.
+    import sqlite3
+    from contextlib import closing
+
+    from diesel_engine import DATABASE_FILE
+
+    if not saved_plans.empty:
+        plan_labels = {
+            int(row.id): f"#{row.id} – {row.name}"
+            for row in saved_plans.itertuples(index=False)
+        }
+
+        plan_id = st.selectbox(
+            "Plan to delete",
+            list(plan_labels),
+            index=None,
+            format_func=plan_labels.get,
+            key="saved_plan_to_delete",
+        )
+
+        if st.button("Delete selected plan", disabled=plan_id is None):
+            with closing(sqlite3.connect(DATABASE_FILE)) as connection:
+                connection.execute(
+                    "DELETE FROM saved_plans WHERE id = ?",
+                    (plan_id,),
+                )
+                connection.commit()
+
+            # Reload the table and the sidebar without the deleted plan.
+            st.rerun()
+    # END AI-GENERATED CODE [AI-05]
     st.caption("Everyone using the same deployed app can see its saved plans. "
                "Local cloud files can disappear after a restart or redeployment.")
 
