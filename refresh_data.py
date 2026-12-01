@@ -6,6 +6,8 @@
 # Diesel_Planner_HSG_Updated.zip.
 # Scope: The entire module, including the EU and Swiss data downloads,
 # Excel parsing, validation, and writing the CSV files and metadata.
+# Revised on 1 December 2026 with: Anthropic. (2026). Claude [Large language model]. https://claude.ai/
+# Scope of the revision: the Swiss CSV is written the same way as the EU CSV.
 
 """Optional HTTP download, using the requests pattern from Assignment 6.
 
@@ -16,8 +18,6 @@ Run manually with: python refresh_data.py
 from datetime import datetime, timezone
 from io import BytesIO
 import json
-from pathlib import Path
-from tempfile import TemporaryDirectory
 from zipfile import BadZipFile
 
 import pandas as pd
@@ -98,11 +98,8 @@ def refresh_swiss_history():
     response.raise_for_status()
     history = parse_swiss_prices(response.content)
 
-    # Replace the CSV only after the new file is complete.
-    with TemporaryDirectory(dir=SWISS_HISTORY_FILE.parent) as folder:
-        downloaded = Path(folder) / SWISS_HISTORY_FILE.name
-        history.to_csv(downloaded, index=False, date_format="%Y-%m-%d")
-        downloaded.replace(SWISS_HISTORY_FILE)
+    # Download and validation finish before the local file is replaced.
+    history.to_csv(SWISS_HISTORY_FILE, index=False, date_format="%Y-%m-%d")
     return {"last_observation": history["date"].max().strftime("%Y-%m-%d")}
 
 

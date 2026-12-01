@@ -5,6 +5,8 @@
 # Shared European training and standalone data loading added on 30 November 2026.
 # Scope: The entire module, including feature preparation, model selection,
 # chronological testing, and the next-period diesel price estimate.
+# Revised on 1 December 2026 with: Anthropic. (2026). Claude [Large language model]. https://claude.ai/
+# Scope of the revision: three unused entries removed from the result dictionary.
 
 """Estimate the next weekly EU or monthly Swiss diesel price."""
 
@@ -129,9 +131,6 @@ def forecast_result(next_price, next_date, method, testing, predictions,
         "price": float(next_price),
         "date": next_date,
         "method": method,
-        "uses_seasonality": False,
-        "seasonal_years": 0,
-        "previous_model_error": None,
         "model_error": float(np.abs(observed - selected).mean()),
         "baseline_error": float(np.abs(observed - baseline).mean()),
         "comparison": comparison,

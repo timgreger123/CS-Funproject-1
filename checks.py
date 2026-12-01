@@ -3,6 +3,8 @@
 # Retained output: checks.py from the Diesel Budget Planner development chat.
 # Scope: The entire file, including the budget and VAT checks, SQLite
 # save/load checks, and weekly and Swiss monthly price-model checks.
+# Revised on 1 December 2026 with: Anthropic. (2026). Claude [Large language model]. https://claude.ai/
+# Scope of the revision: the delete_plan check in check_database.
 
 """Small checks you can read and run: python checks.py
 
@@ -17,8 +19,8 @@ from tempfile import TemporaryDirectory
 import pandas as pd
 
 from diesel_engine import (
-    budget_price, calculate_budget, country_currency, initialize_database,
-    load_history, load_plans, save_plan, scenario_table,
+    budget_price, calculate_budget, country_currency, delete_plan,
+    initialize_database, load_history, load_plans, save_plan, scenario_table,
 )
 from price_model import MONTH, estimate_next_price, estimate_next_week, make_price_pairs
 
@@ -53,6 +55,9 @@ def check_database():
         assert len(plans) == 1 and plans.iloc[0]["name"] == name
         for column in inputs:
             assert plans.iloc[0][column] == inputs[column]
+        # Deleting the plan by its ID leaves an empty table.
+        delete_plan(int(plans.iloc[0]["id"]), filename)
+        assert len(load_plans(filename)) == 0
 
 
 def check_model():
