@@ -1,3 +1,11 @@
+# BEGIN AI-GENERATED CODE [AI-05]
+# Initial version (24 November 2026): OpenAI ChatGPT [Large language model].
+# https://chatgpt.com/
+# Latest revision (1 December 2026): Anthropic Claude [Large language model].
+# https://claude.ai/
+# Scope: The entire diesel_engine.py module, including CSV loading,
+# budget and scenario calculations, and saved-plan management with SQLite.
+
 """Budget arithmetic, CSV reading and SQLite plans.
 
 The functions use the loops, dictionaries, pandas and SQL from the course.
@@ -31,12 +39,13 @@ COUNTRIES = {
 
 
 def country_currency(country):
+    """Return CHF for Switzerland and EUR for the EU countries."""
     return "CHF" if country == "CH" else "EUR"
 
 
 def load_history(country, filename=None):
     """Read the CSV, select one country and sort its observations by date."""
-    # Read the local price file prepared by refresh_data.py. Switzerland 
+    # Read the local price file prepared by refresh_data.py. Switzerland
     # has its own file with monthly CHF prices. The EU file uses weekly EUR prices.
     if filename is None:
         filename = SWISS_HISTORY_FILE if country == "CH" else HISTORY_FILE
@@ -63,7 +72,7 @@ def calculate_budget(litres, price, revenue, other_costs):
     """Return the four budget results in a dictionary."""
     if litres < 0 or price < 0 or revenue < 0 or other_costs < 0:
         raise ValueError("Budget inputs cannot be negative.")
-     
+
     # Litres per month multiplied by the price per litre gives the monthly cost.
     fuel_cost = litres * price
     profit = revenue - other_costs - fuel_cost
@@ -160,8 +169,20 @@ def save_plan(name, inputs, filename=DATABASE_FILE):
     connection.close()
 
 
+def delete_plan(plan_id, filename=DATABASE_FILE):
+    """Delete the saved plan with this ID."""
+    connection = sqlite3.connect(filename)
+    # The ? placeholder is filled with the ID, as in save_plan above.
+    connection.execute("DELETE FROM saved_plans WHERE id = ?", (plan_id,))
+    connection.commit()
+    connection.close()
+
+
 def load_plans(filename=DATABASE_FILE):
+    """Read all saved plans into a table, newest first."""
     connection = sqlite3.connect(filename)
     plans = pd.read_sql("SELECT * FROM saved_plans ORDER BY id DESC", connection)
     connection.close()
     return plans
+
+# END AI-GENERATED CODE [AI-05]

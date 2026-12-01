@@ -1,43 +1,65 @@
-from datetime import date                #we need it to work out today's date and the age of the price data
-import json                              #JSON is a text format for storing named values
-import matplotlib.pyplot as plt          #to create charts
-from requests import RequestException    #for errors when downloading the diesel price history
+# BEGIN AI-GENERATED CODE [AI-04]
+# Initial version (24 November 2026): OpenAI ChatGPT [Large language model].
+# https://chatgpt.com/
+# Latest revision (1 December 2026): Anthropic Claude [Large language model].
+# https://claude.ai/
+# Scope: The entire app.py module, including the Streamlit interface,
+# budget and forecast displays, charts, and saved-plan management.
+
+
+from datetime import date  # today's date, to work out the age of the price data
+import json  # JSON is a text format for storing named values
+
+import matplotlib.pyplot as plt  # to create charts
+from requests import RequestException  # errors when downloading the price history
 import streamlit as st
 
-from diesel_engine import (                
-    COUNTRIES, FOLDER, budget_price, calculate_budget, country_currency, initialize_database,
-    load_history, load_plans, save_plan, scenario_table,
-)                                                                             #all the stuff we need from our file diesel_engine.py
-from price_model import MONTH, WEEK, estimate_next_price                                        #stuff comes from price_model.py
-from refresh_data import SOURCE_PAGE, SWISS_SOURCE, SWISS_SOURCE_PAGE, refresh_history          #stuff comes from refresh_data.py
+# everything we need from our file diesel_engine.py
+from diesel_engine import (
+    COUNTRIES, FOLDER, budget_price, calculate_budget, country_currency, delete_plan,
+    initialize_database, load_history, load_plans, save_plan, scenario_table,
+)
+from price_model import BASELINE, MONTH, WEEK, estimate_next_price  # from price_model.py
+from refresh_data import SOURCE_PAGE, SWISS_SOURCE, SWISS_SOURCE_PAGE, refresh_history  # from refresh_data.py
 
 
-CHART_SIZE = (7, 2.7)                                #7 inches wide and 2.7 inches tall
-CHART_WIDTH = 680                                    #680 pixels wide
+CHART_SIZE = (7, 2.7)  # 7 inches wide and 2.7 inches tall
+CHART_WIDTH = 680  # 680 pixels wide
 
 
-st.set_page_config(page_title="Diesel Budget Planner", layout="wide")                       #browser-tab title and wide page layout
-st.title("Diesel Budget Planner")                                                           #title of our App
-st.write("Plan a monthly fuel budget and see how a diesel-price change affects profit.")    #subtitle 
+# 1. Set up the page.
+st.set_page_config(page_title="Diesel Budget Planner", layout="wide")  # browser-tab title and wide page layout
+st.title("Diesel Budget Planner")  # title of our app
+st.write("Plan a monthly fuel budget and see how a diesel-price change affects profit.")  # subtitle
 
-initialize_database()                                                                       #our data is stored with SQLite
-plans = load_plans()                                                                        # 1 Plan equals one row of data
-new_plan = {"id": 0, "country": "DE", "litres": 50000.0, "price": 1.9,                      #dictionary of example inputs
+# Draw the charts in the page's light or dark theme. Streamlit follows the
+# system setting, but matplotlib would otherwise always use a white background.
+dark_mode = st.context.theme.type == "dark"
+plt.style.use("dark_background" if dark_mode else "default")
+# "none" makes the background transparent, so the page colour shows through.
+for setting in ["figure.facecolor", "axes.facecolor", "savefig.facecolor"]:
+    plt.rcParams[setting] = "none"
+
+# 2. Offer the saved plans as starting inputs (Lecture 7: SQLite).
+initialize_database()  # our data is stored with SQLite
+plans = load_plans()  # one plan equals one row of data
+new_plan = {"id": 0, "country": "DE", "litres": 50000.0, "price": 1.9,  # dictionary of example inputs
             "revenue": 180000.0, "other_costs": 65000.0,
             "exclude_vat": False, "vat_rate": 0.0, "shock": 20.0}
-plan_options = ["New plan"]                                                                 #our dropdown starts with "new plan"
-saved_inputs = {}                                                                           #Create an empty dictionary
-for i in range(len(plans)):                                                     #Repeat the indented lines once for each saved plan
-    row = plans.iloc[i]                                                         #iloc iloc selects a row by its numbered position
-    label = f"#{row['id']} - {row['name']}"                                     #gives the row a label, zb #3 - November fleet
-    plan_options.append(label)                                           #we add the created label to the list of dropdown choices
-    saved_inputs[label] = row.to_dict()                                  #Turn the saved row into a dictionary (to retrieve its inputs when we select it)
+plan_options = ["New plan"]  # our dropdown starts with "New plan"
+saved_inputs = {}  # create an empty dictionary
+for i in range(len(plans)):  # repeat the indented lines once for each saved plan
+    row = plans.iloc[i]  # iloc selects a row by its numbered position
+    label = f"#{row['id']} - {row['name']}"  # gives the row a label, e.g. "#3 - November fleet"
+    plan_options.append(label)  # add the label to the list of dropdown choices
+    saved_inputs[label] = row.to_dict()  # turn the saved row into a dictionary to retrieve its inputs later
 
-selected_plan = st.sidebar.selectbox("Starting inputs", plan_options)    #put the Starting inputs dropdown in the left sidebar
-defaults = new_plan                                                      #new_plan values for dropdowns in the left sidebar 
-if selected_plan != "New plan":                                          # != mans different from
-    defaults = saved_inputs[selected_plan]                               #if we select a saved plan, the starting values come from the saved plan's input
+selected_plan = st.sidebar.selectbox("Starting inputs", plan_options)  # the dropdown in the left sidebar
+defaults = new_plan  # the example values are the starting values in the sidebar
+if selected_plan != "New plan":  # != means "different from"
+    defaults = saved_inputs[selected_plan]  # a saved plan provides its own inputs as starting values
 
+# 3. Choose the reference country.
 # A key identifies a widget. Each starting plan gets its own input widgets.
 # Streamlit handles their values; we do not write callbacks or session_state code.
 key = f"plan_{defaults['id']}"
@@ -51,13 +73,7 @@ for code, name in COUNTRIES.items():
         country = code
 
 
-# BEGIN AI-GENERATED CODE [AI-04]
-# Source: OpenAI. (2026). ChatGPT [Large language model]. https://chatgpt.com/
-# Retained output: CS-Funproject-1/app.py in Diesel_Planner_HSG_Updated.zip,
-# delivered on 24 November 2026.
-# Scope: Select CHF or EUR and the corresponding price and date settings.
-# Keep saved budget amounts and input widgets separate by currency.
-
+# Select CHF or EUR and the matching price column and date format.
 is_swiss = country == "CH"
 currency = country_currency(country)
 price_column = f"price_{currency.lower()}_per_litre"
@@ -70,20 +86,18 @@ budget_key = f"{key}_{currency}"
 same_currency = currency == country_currency(defaults["country"])
 budget_defaults = defaults if same_currency else new_plan
 
-# END AI-GENERATED CODE [AI-04]
-
-
+# 4. Download the newest official prices on request (Assignment 6: requests).
 if st.sidebar.button("Refresh official history"):
     try:
         with st.spinner(f"Downloading the {publisher} workbook..."):
             refreshed = refresh_history(country)
         last_observation = date.fromisoformat(refreshed["last_observation"])
-        st.sidebar.success(f"Updated through {last_observation:{date_format}}")
+        st.sidebar.success(f"Updated through {last_observation.strftime(date_format)}")
     except (RequestException, OSError, ValueError) as error:
         st.sidebar.error("Could not refresh the data. Try again later.")
         st.sidebar.caption(str(error))
 
-# 2. Read and filter the CSV with pandas (Lecture 8).
+# 5. Read and filter the CSV with pandas (Lecture 8).
 try:
     history = load_history(country)
     if is_swiss:
@@ -101,7 +115,7 @@ except (OSError, ValueError) as error:
 latest_date = history["date"].iloc[-1]
 latest_pump_price = float(history[price_column].iloc[-1])
 price_description = "Monthly average" if is_swiss else "Published price"
-st.caption(f"{country_name} | Latest observation: {latest_date:{date_format}} | "
+st.caption(f"{country_name} | Latest observation: {latest_date.strftime(date_format)} | "
            f"{price_description}: {currency} {latest_pump_price:.3f}/L, including taxes")
 reference_end = latest_date.date()
 max_age_days = 21
@@ -111,14 +125,14 @@ if is_swiss:
 if (date.today() - reference_end).days > max_age_days:
     st.warning("The latest benchmark may be out of date. The estimate starts from the observation shown above.")
 
-# 3. A small, separate learning extension using fit() and predict().
+# 6. Estimate the next price with scikit-learn (Assignments 10-11: fit and predict).
 try:
     interval = MONTH if is_swiss else WEEK
     forecast = estimate_next_price(history, interval, price_column)
 except ValueError:
     forecast = None
 
-# 4. Get the company's monthly inputs (Lectures 2-4 and Streamlit).
+# 7. Get the company's monthly inputs (Lectures 2-4 and Streamlit).
 st.sidebar.header("Monthly business inputs")
 litres = st.sidebar.number_input(
     "Diesel use (litres/month)", min_value=0.0, value=float(defaults["litres"]),
@@ -171,27 +185,30 @@ shock = st.sidebar.slider(
     value=float(defaults["shock"]), step=5.0, key=key + "_shock",
 )
 
+# 8. Calculate the budget and show the three key figures.
 result = calculate_budget(litres, price, revenue, other_costs)
 scenarios = scenario_table(litres, price, revenue, other_costs, shock, currency)
-a, b, c = st.columns(3)
-a.metric("Monthly diesel cost", f"{currency} {result['fuel_cost']:,.0f}")
-b.metric("Monthly operating result", f"{currency} {result['profit']:,.0f}")
+cost_box, result_box, margin_box = st.columns(3)
+cost_box.metric("Monthly diesel cost", f"{currency} {result['fuel_cost']:,.0f}")
+result_box.metric("Monthly operating result", f"{currency} {result['profit']:,.0f}")
 if result["margin"] is None:
-    c.metric("Operating margin", "N/A (zero revenue)")
+    margin_box.metric("Operating margin", "N/A (zero revenue)")
 else:
-    c.metric("Operating margin", f"{result['margin']:.1f}%")
+    margin_box.metric("Operating margin", f"{result['margin']:.1f}%")
 
+# 9. Show the details in four tabs. The charts use matplotlib (Assignment 9).
 budget_tab, history_tab, model_tab, saved_tab = st.tabs(
     ["Budget & scenarios", "Price history", "ML estimate", "Saved plans"]
 )
 
 with budget_tab:
+    # One row and one bar per scenario, then the break-even price.
     st.subheader("What happens if diesel prices change?")
     st.write("Litres, revenue and other costs stay constant in these scenarios.")
     st.dataframe(scenarios.round(3), hide_index=True)
     fig, ax = plt.subplots(figsize=CHART_SIZE, layout="constrained")
     ax.bar(["Current", "+10%", "+30%", "Custom"], scenarios[f"Operating result ({currency})"])
-    ax.axhline(0, color="black", linewidth=0.8)
+    ax.axhline(0, color=plt.rcParams["text.color"], linewidth=0.8)
     ax.set_ylabel(f"Monthly operating result ({currency})")
     st.pyplot(fig, width=CHART_WIDTH)
     plt.close(fig)
@@ -203,6 +220,7 @@ with budget_tab:
     else:
         st.write(f"Break-even diesel price: {currency} {result['break_even']:.3f}/L")
     st.caption("Scenarios are assumptions, not predictions of a conflict or its consequences.")
+    # Add the inputs to the scenario table so the download explains itself.
     report = scenarios.copy()
     report["Country"] = country_name
     report["Monthly litres"] = litres
@@ -218,6 +236,7 @@ with budget_tab:
                        file_name="diesel_scenarios.csv", mime="text/csv")
 
 with history_tab:
+    # A line chart of the most recent observations.
     st.subheader(f"Historical {period}ly pump prices")
     st.caption("National consumer benchmarks including taxes. Your fleet's actual price may differ.")
     lookbacks = [12, 36, 60] if is_swiss else [52, 156, 260]
@@ -235,14 +254,19 @@ with history_tab:
                        file_name=f"diesel_history_{country}.csv", mime="text/csv")
 
 with model_tab:
+    # The estimate, its test error against the baseline, and how it was made.
     st.subheader(f"A one-{period} price estimate")
     if forecast is None:
         st.info(f"At least 30 consecutive-{period} price pairs are needed for this model.")
     else:
-        st.write(f"Estimate for {forecast['date']:{date_format}}: {currency} {forecast['price']:.3f}/L")
+        estimate_date = forecast["date"].strftime(date_format)
+        st.write(f"Estimate for {estimate_date}: {currency} {forecast['price']:.3f}/L")
         st.write(f"Test mean absolute error is {currency} {forecast['model_error']:.4f}/L "
                  f"for the model and {currency} {forecast['baseline_error']:.4f}/L for the baseline.")
-        if forecast["model_error"] < forecast["baseline_error"]:
+        if forecast["method"] == BASELINE:
+            st.info("No regression beat the unchanged-price baseline when the method was "
+                    "chosen, so the estimate equals the latest observed price.")
+        elif forecast["model_error"] < forecast["baseline_error"]:
             st.success("The model was more accurate than the baseline in this test.")
         else:
             st.info("The unchanged-price baseline was at least as accurate in this test.")
@@ -255,19 +279,37 @@ with model_tab:
         ax.tick_params(axis="x", labelrotation=25)
         st.pyplot(fig, width=CHART_WIDTH)
         plt.close(fig)
-        st.caption(f"The model trains on the older {forecast['train_rows']} pairs and is tested on "
-                   f"the newer {forecast['test_rows']} pairs "
-                   f"({forecast['test_start']:{date_format}} to {forecast['test_end']:{date_format}}).")
-        st.write("The model learns: next price = intercept + coefficient × previous price. "
-                 f"Each test estimate uses the preceding {period}'s observed price. "
-                 "The training model stays fixed throughout this test.")
-        st.write("After testing, it is refitted on all available pairs (at most 156) "
-                 f"for the next estimate. Missing {period}s are skipped. "
-                 "Past accuracy does not guarantee future accuracy.")
+        test_start = forecast["test_start"].strftime(date_format)
+        test_end = forecast["test_end"].strftime(date_format)
+        st.caption(f"The test covers {forecast['test_rows']} {period}s ({test_start} to {test_end}). "
+                   f"The tested model was fitted on {forecast['train_rows']} earlier observations.")
+        st.write(f"Method used: {forecast['method']}.")
+        if not forecast["shared_history"]:
+            st.write("This price history is too short for the longer comparison. A linear "
+                     f"regression on the previous {period}'s price is fitted on the oldest 60% of "
+                     "the price pairs (at most 156), compared with the unchanged-price baseline "
+                     "on the next 20% and tested on the newest 20%.")
+        else:
+            if is_swiss:
+                st.write("Two Ridge regressions learn from past monthly changes in the Swiss "
+                         "price. One uses only the latest change. The other uses the last three "
+                         "changes and their recent average.")
+            else:
+                st.write("Two Ridge regressions learn from past weekly price changes in all EU "
+                         "countries in the dataset. One uses the selected country's own recent "
+                         "changes. The other uses the typical (median) change across the EU "
+                         "countries in the preceding weeks.")
+            st.write("Both are fitted on data before 2021. The method with the lowest error for "
+                     f"{country_name} from 2021 to 2023 is kept; the unchanged-price baseline "
+                     "can win too. For the test, that method is refitted on data before 2024 "
+                     f"and then stays fixed while it estimates each later {period}.")
+        st.write("After testing, the method is refitted on all available observations "
+                 "for the next estimate. Past accuracy does not guarantee future accuracy.")
         st.caption("Model prices include taxes. If selected for the budget, the estimate is "
                    "used as a single planning price for the whole month.")
 
 with saved_tab:
+    # Save the current inputs with SQLite and list the saved plans (Lecture 7).
     st.subheader("Save the current inputs")
     plan_name = st.text_input("Plan name", value="Monthly fleet budget", max_chars=100)
     inputs = {"country": country, "litres": litres, "price": price,
@@ -282,42 +324,28 @@ with saved_tab:
     saved_plans = load_plans()
     saved_plans.insert(3, "currency", saved_plans["country"].map(country_currency))
     st.dataframe(saved_plans, hide_index=True)
-    # BEGIN AI-GENERATED CODE [AI-05]
-    # Source: OpenAI. (2026). ChatGPT [Large language model]. https://chatgpt.com/
-    # Generated on 30 November 2026.
-    # Scope: Let users select and delete one saved plan by its database ID.
-    import sqlite3
-    from contextlib import closing
-
-    from diesel_engine import DATABASE_FILE
-
+    # Let the user select and delete one saved plan by its database ID.
     if not saved_plans.empty:
-        plan_labels = {
-            int(row.id): f"#{row.id} – {row.name}"
-            for row in saved_plans.itertuples(index=False)
-        }
+        # Map each plan ID to the label shown in the dropdown.
+        plan_labels = {}
+        for i in range(len(saved_plans)):
+            row = saved_plans.iloc[i]
+            plan_labels[int(row["id"])] = f"#{row['id']} - {row['name']}"
 
+        # index=None leaves the dropdown empty until the user picks a plan.
         plan_id = st.selectbox(
-            "Plan to delete",
-            list(plan_labels),
-            index=None,
-            format_func=plan_labels.get,
-            key="saved_plan_to_delete",
+            "Plan to delete", list(plan_labels), index=None,
+            format_func=plan_labels.get, key="saved_plan_to_delete",
         )
-
         if st.button("Delete selected plan", disabled=plan_id is None):
-            with closing(sqlite3.connect(DATABASE_FILE)) as connection:
-                connection.execute(
-                    "DELETE FROM saved_plans WHERE id = ?",
-                    (plan_id,),
-                )
-                connection.commit()
-
+            delete_plan(plan_id)
             # Reload the table and the sidebar without the deleted plan.
             st.rerun()
-    # END AI-GENERATED CODE [AI-05]
     st.caption("Everyone using the same deployed app can see its saved plans. "
                "Local cloud files can disappear after a restart or redeployment.")
 
+# 10. Name the data source.
 st.caption(f"Source: {source}. Prices are in {currency} per litre.")
 st.markdown(f"[Source and reporting methodology]({source_page})")
+
+# END AI-GENERATED CODE [AI-04]
