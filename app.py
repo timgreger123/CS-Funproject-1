@@ -27,7 +27,7 @@ CHART_SIZE = (7, 2.7)  # 7 inches wide and 2.7 inches tall
 CHART_WIDTH = 680  # 680 pixels wide
 
 
-# 1. Set up the page.
+#Page setup:
 st.set_page_config(page_title="Diesel Budget Planner", layout="wide")  # browser-tab title and wide page layout
 st.title("Diesel Budget Planner")  # title of our app
 st.write("Plan a monthly fuel budget and see how a diesel-price change affects profit.")  # subtitle
@@ -72,8 +72,7 @@ for code, name in COUNTRIES.items():
     if name == country_name:
         country = code
 
-
-# Select CHF or EUR and the matching price column and date format.
+# Select betwen CHF or EUR 
 is_swiss = country == "CH"
 currency = country_currency(country)
 price_column = f"price_{currency.lower()}_per_litre"
