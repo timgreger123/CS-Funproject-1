@@ -130,27 +130,27 @@ try:
 except ValueError:
     forecast = None
 
-# 7. Get the company's monthly inputs
-st.sidebar.header("Monthly business inputs")
-litres = st.sidebar.number_input(
-    "Diesel use (litres/month)", min_value=0.0, value=float(defaults["litres"]),
-    step=1000.0, key=key + "_litres",
+# 7. User puts in revenue, litre etc...
+st.sidebar.header("Monthly business inputs")                                                   #header
+litres = st.sidebar.number_input(                                                              #input box for liters
+    "Diesel use (litres/month)", min_value=0.0, value=float(defaults["litres"]),          #title for box and prevent negative values
+    step=1000.0, key=key + "_litres",                                                   #we change values in 1000 litre steps
 )
-revenue = st.sidebar.number_input(
-    f"Revenue ({currency}/month)", min_value=0.0, value=float(budget_defaults["revenue"]),
-    step=1000.0, key=budget_key + "_revenue",
+revenue = st.sidebar.number_input(                                                          #input box for revenue
+    f"Revenue ({currency}/month)", min_value=0.0, value=float(budget_defaults["revenue"]),  #title of revenue box and prevent negatives values
+    step=1000.0, key=budget_key + "_revenue",                                                #we move in 1000 steps 
 )
-other_costs = st.sidebar.number_input(
-    f"Other operating costs ({currency}/month)", min_value=0.0,
-    value=float(budget_defaults["other_costs"]), step=1000.0, key=budget_key + "_costs",
+other_costs = st.sidebar.number_input(                                                      #input box for other costs
+    f"Other operating costs ({currency}/month)", min_value=0.0,                             #title of the box
+    value=float(budget_defaults["other_costs"]), step=1000.0, key=budget_key + "_costs",    #we move in 1000 steps 
 )
-exclude_vat = st.sidebar.checkbox(
-    "Exclude recoverable diesel VAT", value=bool(budget_defaults["exclude_vat"]),
-    key=budget_key + "_exclude_vat",
+exclude_vat = st.sidebar.checkbox(                                                           #exclude VAT tickbox
+    "Exclude recoverable diesel VAT", value=bool(budget_defaults["exclude_vat"]),            #bool() converts the saved value into True or False.
+    key=budget_key + "_exclude_vat",                                                         #checkbox has its own key
 )
-vat_rate = st.sidebar.number_input(
-    "Recoverable diesel VAT rate (%)", min_value=0.0, max_value=40.0,
-    value=float(budget_defaults["vat_rate"]), step=0.5, disabled=not exclude_vat,
+vat_rate = st.sidebar.number_input(                                                         #VAT_rate input box
+    "Recoverable diesel VAT rate (%)", min_value=0.0, max_value=40.0,                       #title and % can max be 40 
+    value=float(budget_defaults["vat_rate"]), step=0.5, disabled=not exclude_vat, 
     key=budget_key + "_vat",
 )
 st.sidebar.caption("If excluding recoverable VAT, enter and check your own rate. "
