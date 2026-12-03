@@ -87,15 +87,15 @@ budget_defaults = defaults if same_currency else new_plan
 # 4. Download the newest official prices on request
 if st.sidebar.button("Refresh official history"):                       #Run the refresh instructions when button is clicked
     try:
-        with st.spinner(f"Downloading the {publisher} workbook..."):    #Shows a loading message to user while the indented download runs
-            refreshed = refresh_history(country)                        #function gives details about the refresh
-        last_observation = date.fromisoformat(refreshed["last_observation"])
-        st.sidebar.success(f"Updated through {last_observation.strftime(date_format)}")
-    except (RequestException, OSError, ValueError) as error:
-        st.sidebar.error("Could not refresh the data. Try again later.")
-        st.sidebar.caption(str(error))
+        with st.spinner(f"Downloading the {publisher} workbook..."):                     #Shows a loading message to user while the indented download runs
+            refreshed = refresh_history(country)                                         #function gives details about the refresh
+        last_observation = date.fromisoformat(refreshed["last_observation"])             #Read the date returned by the refresh and convert its YYYY-MM-DD format into a Python date
+        st.sidebar.success(f"Updated through {last_observation.strftime(date_format)}")   #green success message
+    except (RequestException, OSError, ValueError) as error:                              #in case of error
+        st.sidebar.error("Could not refresh the data. Try again later.")                   #error message
+        st.sidebar.caption(str(error))                                                     #details abt the error
 
-# 5. Read and filter the CSV with pandas (Lecture 8).
+# 5. Read and filter the CSV with pandas
 try:
     history = load_history(country)
     if is_swiss:
