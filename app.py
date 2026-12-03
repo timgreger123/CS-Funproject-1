@@ -173,14 +173,14 @@ if price_source == "Enter my own price":                                      #i
     st.sidebar.caption("Enter this price directly on your chosen VAT basis; "   #info to user
                        "the app does not deduct VAT a second time.")
 else:
-    pump_price = latest_pump_price                                     #latest pump price 
+    pump_price = latest_pump_price                                      #latest pump price 
     if price_source == "ML estimate":                                   #did the user pick ML estimate?
-        pump_price = forecast["price"]                                 #forecast price is the price calculated by our ML model
+        pump_price = forecast["price"]                                  #forecast price is the price calculated by our ML model
     price = budget_price(pump_price, exclude_vat, vat_rate)             #apply selected VAT to the estimated price or benchmark 
-st.sidebar.write(f"Planning price used: {currency} {price:.3f}/L")
-shock = st.sidebar.slider(
-    "Custom diesel-price change (%)", min_value=-100.0, max_value=150.0,
-    value=float(defaults["shock"]), step=5.0, key=key + "_shock",
+st.sidebar.write(f"Planning price used: {currency} {price:.3f}/L")      #displays the planning price we selected
+shock = st.sidebar.slider(                                              #we create a slider for custome price change (we store it in "shock")
+    "Custom diesel-price change (%)", min_value=-100.0, max_value=150.0,     #min and max values 
+    value=float(defaults["shock"]), step=5.0, key=key + "_shock",            # we move in 5% steps 
 )
 
 # 8. Calculate the budget and show the three key figures.
