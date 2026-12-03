@@ -95,33 +95,33 @@ if st.sidebar.button("Refresh official history"):                       #Run the
         st.sidebar.error("Could not refresh the data. Try again later.")                   #error message
         st.sidebar.caption(str(error))                                                     #details abt the error
 
-# 5. Read and filter the CSV with pandas
+# 5. Read and filter the CSV with pandas (CSV is a text file that stores a table)
 try:
-    history = load_history(country)
+    history = load_history(country)                                                     #Read the selected country's history
     if is_swiss:
-        source, source_page = SWISS_SOURCE, SWISS_SOURCE_PAGE
+        source, source_page = SWISS_SOURCE, SWISS_SOURCE_PAGE                           #imported Swiss publisher description and source website
     else:
-        with open(FOLDER / "data" / "source_metadata.json", encoding="utf-8") as file:
-            metadata = json.load(file)
-        source = metadata["source"]
-        source_page = metadata.get("source_page", SOURCE_PAGE)
-except (OSError, ValueError) as error:
+        with open(FOLDER / "data" / "source_metadata.json", encoding="utf-8") as file:    #source_metadata.json are the Europe values
+            metadata = json.load(file)                                                    #puts json into a dictionary called metadata
+        source = metadata["source"]                                                       #source like European Commission
+        source_page = metadata.get("source_page", SOURCE_PAGE)                            #Take the source website from the dictionary
+except (OSError, ValueError) as error:                                                    #if we can’t load the diesel price data
     st.error("Keep the complete data folder next to app.py.")
     st.caption(str(error))
     st.stop()
 
-latest_date = history["date"].iloc[-1]
-latest_pump_price = float(history[price_column].iloc[-1])
-price_description = "Monthly average" if is_swiss else "Published price"
-st.caption(f"{country_name} | Latest observation: {latest_date.strftime(date_format)} | "
-           f"{price_description}: {currency} {latest_pump_price:.3f}/L, including taxes")
-reference_end = latest_date.date()
-max_age_days = 21
+latest_date = history["date"].iloc[-1]                                 #Take the last date in the history table
+latest_pump_price = float(history[price_column].iloc[-1])              #Take the last price (from the correct EUR or CHF column)
+price_description = "Monthly average" if is_swiss else "Published price"     
+st.caption(f"{country_name} | Latest observation: {latest_date.strftime(date_format)} | "     #this is the subtitle below our title in the app
+           f"{price_description}: {currency} {latest_pump_price:.3f}/L, including taxes")     
+reference_end = latest_date.date()                                                            #with this we check how old our data is
+max_age_days = 21                                                            #if data is older than 21 days, we'll get warning message
 if is_swiss:
     reference_end = reference_end.replace(day=latest_date.days_in_month)
-    max_age_days = 45
+    max_age_days = 45                                                        #if data is older than 21 days, we'll get warning message
 if (date.today() - reference_end).days > max_age_days:
-    st.warning("The latest benchmark may be out of date. The estimate starts from the observation shown above.")
+    st.warning("The latest benchmark may be out of date. The estimate starts from the observation shown above.")      #warning message
 
 # 6. Estimate the next price with scikit-learn (Assignments 10-11: fit and predict).
 try:
