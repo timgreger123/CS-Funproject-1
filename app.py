@@ -123,14 +123,14 @@ if is_swiss:
 if (date.today() - reference_end).days > max_age_days:
     st.warning("The latest benchmark may be out of date. The estimate starts from the observation shown above.")      #warning message
 
-# 6. Estimate the next price with scikit-learn (Assignments 10-11: fit and predict).
+     #we call the function from price_model.py to estimate the next price
 try:
-    interval = MONTH if is_swiss else WEEK
+    interval = MONTH if is_swiss else WEEK                                            #we take a 1 month interval (swiss) and 1 week (EU) 
     forecast = estimate_next_price(history, interval, price_column)
 except ValueError:
     forecast = None
 
-# 7. Get the company's monthly inputs (Lectures 2-4 and Streamlit).
+# 7. Get the company's monthly inputs
 st.sidebar.header("Monthly business inputs")
 litres = st.sidebar.number_input(
     "Diesel use (litres/month)", min_value=0.0, value=float(defaults["litres"]),
