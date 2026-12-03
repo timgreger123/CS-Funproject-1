@@ -150,33 +150,33 @@ exclude_vat = st.sidebar.checkbox(                                              
 )
 vat_rate = st.sidebar.number_input(                                                         #VAT_rate input box
     "Recoverable diesel VAT rate (%)", min_value=0.0, max_value=40.0,                       #title and % can max be 40 
-    value=float(budget_defaults["vat_rate"]), step=0.5, disabled=not exclude_vat, 
-    key=budget_key + "_vat",
+    value=float(budget_defaults["vat_rate"]), step=0.5, disabled=not exclude_vat,           #steps of 0,5 for the VAT
+    key=budget_key + "_vat",                                                                #VAT input box has it's own key
 )
-st.sidebar.caption("If excluding recoverable VAT, enter and check your own rate. "
+st.sidebar.caption("If excluding recoverable VAT, enter and check your own rate. "         #comment for user
                    "Enter revenue and other costs on the same VAT basis.")
 
-price_options = ["Latest benchmark", "Enter my own price"]
-if forecast is not None and forecast["price"] > 0:
-    price_options.append("ML estimate")
-source_index = 1 if selected_plan != "New plan" and same_currency else 0
-price_source = st.sidebar.selectbox(
+price_options = ["Latest benchmark", "Enter my own price"]                     #how the diesel price will be calculated
+if forecast is not None and forecast["price"] > 0:                             #forecast price must be positive
+    price_options.append("ML estimate")                                        #we also have a ML estimate 
+source_index = 1 if selected_plan != "New plan" and same_currency else 0        #default value is "latest benchmark"
+price_source = st.sidebar.selectbox(                                            #dropdown for "Planning price source"
     "Planning price source", price_options, index=source_index,
-    key=budget_key + "_price_source",
+    key=budget_key + "_price_source",                                            #gives the dropdown its own key
 )
-if price_source == "Enter my own price":
-    price = st.sidebar.number_input(
-        f"Your planning diesel price ({currency}/L)", min_value=0.0,
-        value=float(budget_defaults["price"]), step=0.01, format="%.3f",
-        key=budget_key + "_price",
+if price_source == "Enter my own price":                                      #if user selects his price
+    price = st.sidebar.number_input(                                          #box where user puts his price
+        f"Your planning diesel price ({currency}/L)", min_value=0.0,          #title of that box
+        value=float(budget_defaults["price"]), step=0.01, format="%.3f",      #characteristics of the box
+        key=budget_key + "_price",                                            # we give the box its own key
     )
-    st.sidebar.caption("Enter this price directly on your chosen VAT basis; "
+    st.sidebar.caption("Enter this price directly on your chosen VAT basis; "   #info to user
                        "the app does not deduct VAT a second time.")
 else:
-    pump_price = latest_pump_price
-    if price_source == "ML estimate":
-        pump_price = forecast["price"]
-    price = budget_price(pump_price, exclude_vat, vat_rate)
+    pump_price = latest_pump_price                                     #latest pump price 
+    if price_source == "ML estimate":                                   #did the user pick ML estimate?
+        pump_price = forecast["price"]                                 #forecast price is the price calculated by our ML model
+    price = budget_price(pump_price, exclude_vat, vat_rate)             #apply selected VAT to the estimated price or benchmark 
 st.sidebar.write(f"Planning price used: {currency} {price:.3f}/L")
 shock = st.sidebar.slider(
     "Custom diesel-price change (%)", min_value=-100.0, max_value=150.0,
