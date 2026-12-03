@@ -60,11 +60,10 @@ if selected_plan != "New plan":  # != means "different from"
     defaults = saved_inputs[selected_plan]  # a saved plan provides its own inputs as starting values
 
 # 3. Choose the reference country.
-# A key identifies a widget. Each starting plan gets its own input widgets.
-# Streamlit handles their values; we do not write callbacks or session_state code.
-key = f"plan_{defaults['id']}"
-country_names = sorted(COUNTRIES.values())
-country_name = st.sidebar.selectbox(
+
+key = f"plan_{defaults['id']}"                        # A key identifies a widget. Each starting plan gets its own input widgets.
+country_names = sorted(COUNTRIES.values())            # Streamlit handles their values; we do not write callbacks or session_state code.
+country_name = st.sidebar.selectbox(                  #creats the country dropdown
     "Reference country", country_names,
     index=country_names.index(COUNTRIES[defaults["country"]]), key=key + "_country",
 )
@@ -72,7 +71,7 @@ for code, name in COUNTRIES.items():
     if name == country_name:
         country = code
 
-# Select betwen CHF or EUR 
+# Select betwen CHF or EUR ?
 is_swiss = country == "CH"
 currency = country_currency(country)
 price_column = f"price_{currency.lower()}_per_litre"
@@ -85,11 +84,11 @@ budget_key = f"{key}_{currency}"
 same_currency = currency == country_currency(defaults["country"])
 budget_defaults = defaults if same_currency else new_plan
 
-# 4. Download the newest official prices on request (Assignment 6: requests).
-if st.sidebar.button("Refresh official history"):
+# 4. Download the newest official prices on request
+if st.sidebar.button("Refresh official history"):                       #Run the refresh instructions when button is clicked
     try:
-        with st.spinner(f"Downloading the {publisher} workbook..."):
-            refreshed = refresh_history(country)
+        with st.spinner(f"Downloading the {publisher} workbook..."):    #Shows a loading message to user while the indented download runs
+            refreshed = refresh_history(country)                        #function gives details about the refresh
         last_observation = date.fromisoformat(refreshed["last_observation"])
         st.sidebar.success(f"Updated through {last_observation.strftime(date_format)}")
     except (RequestException, OSError, ValueError) as error:
