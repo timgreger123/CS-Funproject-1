@@ -345,4 +345,4 @@ with saved_tab:                                                                 
 st.caption(f"Source: {source}. Prices are in {currency} per litre.")        #sources are European Commission and Swiss Federal Institute of Stats
 st.markdown(f"[Source and reporting methodology]({source_page})")
 
-# END AI-GENERATED CODE [AI-04] test
+# END AI-GENERATED CODE [AI-04] 
