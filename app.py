@@ -40,7 +40,7 @@ plt.style.use("dark_background" if dark_mode else "default")
 for setting in ["figure.facecolor", "axes.facecolor", "savefig.facecolor"]:
     plt.rcParams[setting] = "none"
 
-# 2. Offer the saved plans as starting inputs (Lecture 7: SQLite).
+# 2. Offer the saved plans as starting inputs
 initialize_database()  # our data is stored with SQLite
 plans = load_plans()  # one plan equals one row of data
 new_plan = {"id": 0, "country": "DE", "litres": 50000.0, "price": 1.9,  # dictionary of example inputs
