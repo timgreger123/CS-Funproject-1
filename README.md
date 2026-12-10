@@ -17,3 +17,5 @@ We used OpenAI's ChatGPT to develop and refine the project idea and to plan the 
 The `price_model.py`, `refresh_data.py`, and `checks.py` modules were generated in full using ChatGPT. Comments in the source files identify the AI-generated code and cite the tool used.
 
 For `app.py` and `diesel_engine.py`, the team wrote individual Python functions and short code snippets. We used ChatGPT to integrate those contributions into the application, streamline the code, and generate additional sections. We used Claude to revise the resulting versions. Examples of functions the team originally wrote are `country_currency()`, which selects the currency for the chosen country, and `budget_price()`, which adjusts the benchmark price when recoverable VAT is excluded. The source-code comments document the AI contributions to both files.
+
+If the Streamlit link doesn't open, please write us an email: tim.greger@student.unisg.ch
