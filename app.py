@@ -27,7 +27,7 @@ CHART_SIZE = (7, 2.7)  # 7 inches wide and 2.7 inches tall
 CHART_WIDTH = 680  # 680 pixels wide
 
 
-#Page setup:
+# 1. Set up the page.
 st.set_page_config(page_title="Diesel Budget Planner", layout="wide")  # browser-tab title and wide page layout
 st.title("Diesel Budget Planner")  # title of our app
 st.write("Plan a monthly fuel budget and see how a diesel-price change affects profit.")  # subtitle
@@ -40,7 +40,7 @@ plt.style.use("dark_background" if dark_mode else "default")
 for setting in ["figure.facecolor", "axes.facecolor", "savefig.facecolor"]:
     plt.rcParams[setting] = "none"
 
-#saved plans as starting inputs
+# 2. Offer the saved plans as starting inputs (Lecture 7: SQLite).
 initialize_database()  # our data is stored with SQLite
 plans = load_plans()  # one plan equals one row of data
 new_plan = {"id": 0, "country": "DE", "litres": 50000.0, "price": 1.9,  # dictionary of example inputs
@@ -250,26 +250,26 @@ with history_tab:                                                               
     st.download_button("Download country history (CSV)", history.to_csv(index=False),
                        file_name=f"diesel_history_{country}.csv", mime="text/csv")
 
-with model_tab:
-    # The estimate, its test error against the baseline, and how it was made.
-    st.subheader(f"A one-{period} price estimate")
+with model_tab:                                              #Machine Learning estimate tab
+    
+    st.subheader(f"A one-{period} price estimate")           #subheader
     if forecast is None:
-        st.info(f"At least 30 consecutive-{period} price pairs are needed for this model.")
+        st.info(f"At least 30 consecutive-{period} price pairs are needed for this model.")       #min requirement for our ML model
     else:
-        estimate_date = forecast["date"].strftime(date_format)
-        st.write(f"Estimate for {estimate_date}: {currency} {forecast['price']:.3f}/L")
-        st.write(f"Test mean absolute error is {currency} {forecast['model_error']:.4f}/L "
-                 f"for the model and {currency} {forecast['baseline_error']:.4f}/L for the baseline.")
+        estimate_date = forecast["date"].strftime(date_format)                                   
+        st.write(f"Estimate for {estimate_date}: {currency} {forecast['price']:.3f}/L")                   #estimated date and diesel price
+        st.write(f"Test mean absolute error is {currency} {forecast['model_error']:.4f}/L "               #average size of its price errors per litre
+                 f"for the model and {currency} {forecast['baseline_error']:.4f}/L for the baseline.")    #baseline usesthe previous observed price as the next estimate
         if forecast["method"] == BASELINE:
-            st.info("No regression beat the unchanged-price baseline when the method was "
+            st.info("No regression beat the unchanged-price baseline when the method was "                 #ML wasnt better than the baseline   
                     "chosen, so the estimate equals the latest observed price.")
         elif forecast["model_error"] < forecast["baseline_error"]:
-            st.success("The model was more accurate than the baseline in this test.")
+            st.success("The model was more accurate than the baseline in this test.")                     #ML error smaller than baseline error
         else:
             st.info("The unchanged-price baseline was at least as accurate in this test.")
-        comparison = forecast["comparison"]
+        comparison = forecast["comparison"]                                                     #"ML + Baseline + observed price" chart
         fig, ax = plt.subplots(figsize=CHART_SIZE, layout="constrained")
-        for column in ["Observed price", "Model estimate", "Unchanged-price baseline"]:
+        for column in ["Observed price", "Model estimate", "Unchanged-price baseline"]:         #infos on the chart
             ax.plot(comparison["date"], comparison[column], label=column)
         ax.set_ylabel(f"Pump price ({currency}/L)")
         ax.legend()
@@ -278,9 +278,9 @@ with model_tab:
         plt.close(fig)
         test_start = forecast["test_start"].strftime(date_format)
         test_end = forecast["test_end"].strftime(date_format)
-        st.caption(f"The test covers {forecast['test_rows']} {period}s ({test_start} to {test_end}). "
-                   f"The tested model was fitted on {forecast['train_rows']} earlier observations.")
-        st.write(f"Method used: {forecast['method']}.")
+        st.caption(f"The test covers {forecast['test_rows']} {period}s ({test_start} to {test_end}). "     #infos to the user on lenght of test      
+                   f"The tested model was fitted on {forecast['train_rows']} earlier observations.")        #infos on lenght of training data
+        st.write(f"Method used: {forecast['method']}.")                                                     #zb regression or baseline
         if not forecast["shared_history"]:
             st.write("This price history is too short for the longer comparison. A linear "
                      f"regression on the previous {period}'s price is fitted on the oldest 60% of "
@@ -305,24 +305,24 @@ with model_tab:
         st.caption("Model prices include taxes. If selected for the budget, the estimate is "
                    "used as a single planning price for the whole month.")
 
-with saved_tab:
-    # Save the current inputs with SQLite and list the saved plans (Lecture 7).
-    st.subheader("Save the current inputs")
-    plan_name = st.text_input("Plan name", value="Monthly fleet budget", max_chars=100)
-    inputs = {"country": country, "litres": litres, "price": price,
+with saved_tab:                                                                      #Save the current inputs with SQLite and list the saved plans 
+   
+    st.subheader("Save the current inputs")                                               #header
+    plan_name = st.text_input("Plan name", value="Monthly fleet budget", max_chars=100)   #text box with name
+    inputs = {"country": country, "litres": litres, "price": price,                       #dictionary with inputs we want to save 
               "revenue": revenue, "other_costs": other_costs,
               "exclude_vat": exclude_vat, "vat_rate": vat_rate, "shock": shock}
-    if st.button("Save plan"):
+    if st.button("Save plan"):                                                             #Create the Save plan button
         try:
-            save_plan(plan_name, inputs)
+            save_plan(plan_name, inputs)                                                       #name + dictionnary to SQLite database
             st.success("Saved. Select it under Starting inputs on your next interaction.")
-        except ValueError as error:
+        except ValueError as error:                                                             #error zb empty plan name
             st.error(str(error))
     saved_plans = load_plans()
-    saved_plans.insert(3, "currency", saved_plans["country"].map(country_currency))
+    saved_plans.insert(3, "currency", saved_plans["country"].map(country_currency))           #currency column in 3rd position
     st.dataframe(saved_plans, hide_index=True)
-    # Let the user select and delete one saved plan by its database ID.
-    if not saved_plans.empty:
+    
+    if not saved_plans.empty:                                                # Let the user select and delete saved plan by its database ID
         # Map each plan ID to the label shown in the dropdown.
         plan_labels = {}
         for i in range(len(saved_plans)):
@@ -336,13 +336,13 @@ with saved_tab:
         )
         if st.button("Delete selected plan", disabled=plan_id is None):
             delete_plan(plan_id)
-            # Reload the table and the sidebar without the deleted plan.
+            # Reload the table and the sidebar without the deleted plan. #test
             st.rerun()
     st.caption("Everyone using the same deployed app can see its saved plans. "
                "Local cloud files can disappear after a restart or redeployment.")
 
 # 10. Name the data source.
-st.caption(f"Source: {source}. Prices are in {currency} per litre.")
+st.caption(f"Source: {source}. Prices are in {currency} per litre.")        #sources are European Commission and Swiss Federal Institute of Stats
 st.markdown(f"[Source and reporting methodology]({source_page})")
 
 # END AI-GENERATED CODE [AI-04]
