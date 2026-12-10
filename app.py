@@ -217,9 +217,9 @@ with budget_tab:                                                     #we work in
     else:
         st.write(f"Break-even diesel price: {currency} {result['break_even']:.3f}/L")                  #BE-price based on user inputs
     st.caption("Scenarios are assumptions, not predictions of a conflict or its consequences.")        #comments
-    # Add the inputs to the scenario table so the download explains itself.
-    report = scenarios.copy()
-    report["Country"] = country_name
+  
+    report = scenarios.copy()                                                     #copy will be downloaded as a CSV file, with the entire table
+    report["Country"] = country_name                                              #everything for the download
     report["Monthly litres"] = litres
     report[f"Monthly revenue ({currency})"] = revenue
     report[f"Other monthly costs ({currency})"] = other_costs
@@ -232,12 +232,12 @@ with budget_tab:                                                     #we work in
     st.download_button("Download scenarios (CSV)", report.to_csv(index=False),
                        file_name="diesel_scenarios.csv", mime="text/csv")
 
-with history_tab:
-    # A line chart of the most recent observations.
-    st.subheader(f"Historical {period}ly pump prices")
-    st.caption("National consumer benchmarks including taxes. Your fleet's actual price may differ.")
-    lookbacks = [12, 36, 60] if is_swiss else [52, 156, 260]
-    observations = st.selectbox(f"{period.capitalize()}s to display", lookbacks + [len(history)], index=1)
+with history_tab:                                                                                          #we move to the Price history tab
+
+    st.subheader(f"Historical {period}ly pump prices")                                                     #subheader
+    st.caption("National consumer benchmarks including taxes. Your fleet's actual price may differ.")      #comment
+    lookbacks = [12, 36, 60] if is_swiss else [52, 156, 260]                                               #lookbacks in weeks (EU) or months (CH)
+    observations = st.selectbox(f"{period.capitalize()}s to display", lookbacks + [len(history)], index=1) #infos on the table...
     displayed = history.tail(observations)
     fig, ax = plt.subplots(figsize=CHART_SIZE, layout="constrained")
     ax.plot(displayed["date"], displayed[price_column])
