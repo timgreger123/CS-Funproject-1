@@ -184,40 +184,39 @@ shock = st.sidebar.slider(                                              #we crea
 )
 
 # 8. Calculate the budget and show the three key figures.
-result = calculate_budget(litres, price, revenue, other_costs)
-scenarios = scenario_table(litres, price, revenue, other_costs, shock, currency)
-cost_box, result_box, margin_box = st.columns(3)
-cost_box.metric("Monthly diesel cost", f"{currency} {result['fuel_cost']:,.0f}")
-result_box.metric("Monthly operating result", f"{currency} {result['profit']:,.0f}")
+result = calculate_budget(litres, price, revenue, other_costs)                       #result contains diesel cost, operating result, margin and break-even price
+scenarios = scenario_table(litres, price, revenue, other_costs, shock, currency)     #build table with current plan, +10 percent etc..
+cost_box, result_box, margin_box = st.columns(3)                                     #creates 3 boxes with motnhly diesel cost, monthly operating result and operating margin
+cost_box.metric("Monthly diesel cost", f"{currency} {result['fuel_cost']:,.0f}")     #result montly diesel cost
+result_box.metric("Monthly operating result", f"{currency} {result['profit']:,.0f}") #result operating result
 if result["margin"] is None:
     margin_box.metric("Operating margin", "N/A (zero revenue)")
 else:
-    margin_box.metric("Operating margin", f"{result['margin']:.1f}%")
+    margin_box.metric("Operating margin", f"{result['margin']:.1f}%")               #result margin
 
-# 9. Show the details in four tabs. The charts use matplotlib (Assignment 9).
-budget_tab, history_tab, model_tab, saved_tab = st.tabs(
-    ["Budget & scenarios", "Price history", "ML estimate", "Saved plans"]
+# 9. Show the details in four tabs. (The charts use matplotlib)
+budget_tab, history_tab, model_tab, saved_tab = st.tabs(                      #we create 4 tabs (like 4 windows)
+    ["Budget & scenarios", "Price history", "ML estimate", "Saved plans"]     #name of the tabs
 )
 
-with budget_tab:
-    # One row and one bar per scenario, then the break-even price.
-    st.subheader("What happens if diesel prices change?")
-    st.write("Litres, revenue and other costs stay constant in these scenarios.")
-    st.dataframe(scenarios.round(3), hide_index=True)
-    fig, ax = plt.subplots(figsize=CHART_SIZE, layout="constrained")
-    ax.bar(["Current", "+10%", "+30%", "Custom"], scenarios[f"Operating result ({currency})"])
-    ax.axhline(0, color=plt.rcParams["text.color"], linewidth=0.8)
-    ax.set_ylabel(f"Monthly operating result ({currency})")
+with budget_tab:                                                     #we work inside the budget tab: One row and one bar per scenario, then the break-even price.
+    st.subheader("What happens if diesel prices change?")                              #title
+    st.write("Litres, revenue and other costs stay constant in these scenarios.")      #subtitle
+    st.dataframe(scenarios.round(3), hide_index=True)                                  #values rounded to three decimal
+    fig, ax = plt.subplots(figsize=CHART_SIZE, layout="constrained")                   #chart size
+    ax.bar(["Current", "+10%", "+30%", "Custom"], scenarios[f"Operating result ({currency})"])       #chart infos
+    ax.axhline(0, color=plt.rcParams["text.color"], linewidth=0.8)                                   #chart cosmetics
+    ax.set_ylabel(f"Monthly operating result ({currency})")                                  #y axis of Chart: "monthly operating result"
     st.pyplot(fig, width=CHART_WIDTH)
-    plt.close(fig)
+    plt.close(fig)                                                                           #to avoid accumulating open figures across reruns
 
-    if result["break_even"] is None:
-        st.info("With zero diesel use, diesel-price changes do not affect this budget.")
-    elif result["break_even"] < 0:
+    if result["break_even"] is None:                                                                 #Break-Even   
+        st.info("With zero diesel use, diesel-price changes do not affect this budget.")             #in case user has no diesel use
+    elif result["break_even"] < 0:                                                                   #negative break-even price = revenue doesnt cover costs
         st.warning("Revenue does not cover other costs, even if diesel were free.")
     else:
-        st.write(f"Break-even diesel price: {currency} {result['break_even']:.3f}/L")
-    st.caption("Scenarios are assumptions, not predictions of a conflict or its consequences.")
+        st.write(f"Break-even diesel price: {currency} {result['break_even']:.3f}/L")                  #BE-price based on user inputs
+    st.caption("Scenarios are assumptions, not predictions of a conflict or its consequences.")        #comments
     # Add the inputs to the scenario table so the download explains itself.
     report = scenarios.copy()
     report["Country"] = country_name
